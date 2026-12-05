@@ -1,0 +1,15 @@
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+API_KEY = os.getenv("ANTHROPIC_API_KEY")
+MODEL = "claude-haiku-5-5"
+
+MAX_TOKENS = 4096
+MAX_ATTEMPTS = 3
+CALL_TIMEOUT_SECONDS = 60
+TOTAL_TIME_LIMIT_SECONDS = 180
+
+INPUT_TOKEN_PRICE_PER_MILLION = 0.10
+OUTPUT_TOKEN_PRICE = 0.50
