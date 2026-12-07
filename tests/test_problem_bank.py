@@ -7,7 +7,7 @@ import checker
 import problem_bank
 from services import sandbox
 from tests.problem_bank_solutions import SOLUTIONS
-from tutor import exercises, feedback
+from tutor import exercises, result_explain
 
 PROBLEMS = problem_bank.load()
 
@@ -62,7 +62,7 @@ def test_no_hint_when_the_value_is_returned_or_not_printed():
 
 def test_explain_result_sends_the_checker_facts_and_no_solution(monkeypatch):
     sent = {}
-    monkeypatch.setattr(feedback, "feedback", lambda text, **kw: sent.setdefault("text", text))
+    monkeypatch.setattr(result_explain, "result_explain", lambda text, **kw: sent.setdefault("text", text))
     graded = {"load_error": None, "tests": [
         {"call": "total([1, 2])", "expected": "3", "actual": "None", "passed": False}]}
     exercises.explain_result(PROBLEMS[3], "def total(numbers):\n    print(sum(numbers))", graded)
