@@ -111,5 +111,5 @@ def test_missing_api_key_fails_clearly(monkeypatch):
 def test_every_error_code_has_a_retry_rule():
     assert set(llm.ERROR_CODES) == {
         "timeout", "connection_error", "rate_limit", "server_error", "auth", "billing",
-        "bad_request", "truncated", "refusal", "empty_field", "unknown",
+        "bad_request", "truncated", "refusal", "empty_field", "reference_failed", "unknown",
     }

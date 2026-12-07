@@ -21,5 +21,5 @@ def wrap(tag, text):
     return f"<{tag}>\n{text}\n{closing}"
 
 
-def build_explain_messages(question):
-    return [{"role": "user", "content": wrap("student_question", question)}]
+def build_messages(tag, text):
+    return [{"role": "user", "content": wrap(tag, text.strip())}]
