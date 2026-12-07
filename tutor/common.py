@@ -22,8 +22,12 @@ def _check_fields(result, text_fields):
 
 
 def run_mode(mode, user_text, schema, text_fields, *, session_id="none", run_id="app",
-             eval_case_id=None, topic=None):
-    """Return the final result dict, plus totals across all attempts."""
+             eval_case_id=None, topic=None, validate=None):
+    """Return the final result dict, plus totals across all attempts.
+
+    `validate(result, context)`, if given, runs after the field check on every
+    attempt and may turn a response into a (possibly retryable) error.
+    """
     system = prompt_builder.load_prompt(f"{mode}_system")
     messages = prompt_builder.build_messages("student_message", user_text)
     request_id = uuid.uuid4().hex[:12]
@@ -38,6 +42,8 @@ def run_mode(mode, user_text, schema, text_fields, *, session_id="none", run_id=
 
     def attempt(number):
         result = _check_fields(llm.call_model(system, messages, schema), text_fields)
+        if validate is not None and result["ok"]:
+            result = validate(result, {**context, "attempt": number})
         logger.write({
             "kind": "claude_request",
             **context,

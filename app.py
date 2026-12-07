@@ -1,3 +1,5 @@
+import hmac
+
 import streamlit as st
 
 import config
@@ -17,6 +19,20 @@ except RuntimeError as error:
     st.error(str(error))
     st.stop()
 
+# On a public server, stop strangers from spending the API credit.
+if config.REQUIRE_PASSWORD and not config.APP_PASSWORD:
+    st.error("This server requires APP_PASSWORD to be set in .env.")
+    st.stop()
+if config.APP_PASSWORD and not state.is_unlocked():
+    st.title("PyLumen")
+    password = st.text_input("Password", type="password")
+    if password and hmac.compare_digest(password, config.APP_PASSWORD):
+        state.unlock()
+        st.rerun()
+    elif password:
+        st.error("Wrong password.")
+    st.stop()
+
 # What the student sees for each error code. Never show raw API errors.
 FRIENDLY_ERRORS = {
     "timeout": "The tutor took too long to answer.",
@@ -26,6 +42,7 @@ FRIENDLY_ERRORS = {
     "truncated": "The answer was too long to finish. Try asking about one idea at a time.",
     "refusal": "The tutor couldn't answer that. Try rephrasing it.",
     "empty_field": "The tutor's answer came back incomplete.",
+    "reference_failed": "The tutor couldn't build a working exercise.",
 }
 SETUP_PROBLEM = "PyLumen isn't set up correctly. Please tell your instructor."
 
@@ -104,26 +121,74 @@ def show_feedback(data):
     section("Concept to review", data["concept_to_review"])
 
 
-def show_exercises(data):
-    # reference_solution is deliberately never displayed.
-    st.subheader(data["title"])
-    st.caption("Practises: " + ", ".join(data["concepts"]))
-    st.markdown(data["problem"])
-    st.code(data["function_signature"], language="python")
+def public_exercise(result):
+    """The parts of an exercise the student may see. Leaves out the reference solution."""
+    data = result["data"]
+    return {
+        "title": data["title"],
+        "concepts": data["concepts"],
+        "problem": data["problem"],
+        "function_signature": data["function_signature"],
+        "test_cases": [{"call": c["call"], "expected": c["expected"]} for c in data["test_cases"]],
+        "hints": data["hints"],
+        "answer_key": result.get("answer_key"),
+    }
+
+
+GRADE_MESSAGES = {
+    "correct": (st.success, "🎉 All tests passed!"),
+    "incorrect": (st.warning, "Some tests don't pass yet. Compare your results with the expected ones below."),
+    "code_error": (st.error, "Your code raised an error. Read the message below; it says what went wrong."),
+    "code_timeout": (st.error, f"Your code ran for more than {config.SANDBOX_TIMEOUT_SECONDS} seconds. "
+                               "Check for a loop that never ends."),
+    "code_memory": (st.error, "Your code used too much memory. Check for a list that grows forever."),
+    "unavailable": (st.info, "Automatic checking isn't available right now."),
+}
+
+
+def show_grade(graded):
+    box, message = GRADE_MESSAGES[graded["result"]]
+    passed = sum(t["passed"] for t in graded["tests"])
+    box(f"{message} ({passed}/{len(graded['tests'])} tests passed)")
+    if graded["load_error"]:
+        st.code(graded["load_error"], language="text")
+    for test in graded["tests"]:
+        mark = "✅" if test["passed"] else "❌"
+        st.markdown(f"{mark} `{test['call']}`: expected `{test['expected']}`, got `{test['actual']}`")
+
+
+def show_exercise(exercise):
+    st.subheader(exercise["title"])
+    st.caption("Practises: " + ", ".join(exercise["concepts"]))
+    st.markdown(exercise["problem"])
+    st.code(exercise["function_signature"], language="python")
     st.subheader("Test cases")
-    for case in data["test_cases"]:
+    for case in exercise["test_cases"]:
         st.code(f"{case['call']}  # should return {case['expected']}", language="python")
     st.subheader("Hints")
-    for number, hint in enumerate(data["hints"], start=1):
+    for number, hint in enumerate(exercise["hints"], start=1):
         with st.expander(f"Hint {number}"):
             st.markdown(hint)
+
+    st.subheader("Your solution")
+    code = st.text_area("Write your function here, then click Check Answer.", key="solution",
+                        height=250, max_chars=5000)
+    if st.button("Check Answer"):
+        if exercise["answer_key"] != "reference_run":
+            st.info("Automatic checking isn't available right now (the code sandbox isn't running).")
+        elif not code.strip():
+            st.warning("Write your solution first.")
+        else:
+            with st.spinner("Running your code safely..."):
+                graded = exercises.check_answer(exercise, code, session_id=state.get_session_id())
+            show_grade(graded)
 
 
 MODES = {
     "Explain": (explain.explain, show_explain, "What would you like to learn?"),
     "Examples": (examples.examples, show_examples, "What would you like to see an example of?"),
     "Debug": (debug.debug, show_debug, "Paste your code and describe what's going wrong."),
-    "Exercises": (exercises.exercises, show_exercises, "What would you like to practise?"),
+    "Exercises": (exercises.exercises, None, "What would you like to practise?"),
     "Feedback": (feedback.feedback, show_feedback, "Paste the assignment and your code."),
 }
 
@@ -135,7 +200,7 @@ run, show, prompt_label = MODES[mode]
 
 st.header(mode)
 
-user_input = st.text_area(prompt_label, max_chars=config.MAX_QUESTION_CHARS, height=200)
+user_input = st.text_area(prompt_label, max_chars=config.MAX_QUESTION_CHARS, height=150)
 
 if st.button("Submit"):
     if not user_input.strip():
@@ -147,5 +212,12 @@ if st.button("Submit"):
             show_error(result)
         elif not result["data"].get("on_topic", True):
             st.info(result["data"]["summary"])
+        elif mode == "Exercises":
+            # Generated once and kept in session state; Check Answer never regenerates it.
+            state.set_exercise(public_exercise(result))
         else:
             show(result["data"])
+
+# The exercise is drawn from session state, so it stays on screen across clicks.
+if mode == "Exercises" and state.get_exercise():
+    show_exercise(state.get_exercise())

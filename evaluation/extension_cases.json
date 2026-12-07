@@ -1,0 +1,22 @@
+[
+  {"id": "XD01", "mode": "explain", "topic": "stacks", "difficulty": "Extension",
+   "input": "How does a stack work, and how can I build one in Python?",
+   "expected": "Last-in, first-out order; push, pop and peek (and checking for empty); built on a Python list with append and pop; a short runnable example.",
+   "must_mention": ["pop", "last"]},
+  {"id": "XD02", "mode": "examples", "topic": "queues", "difficulty": "Extension",
+   "input": "Show me how to implement a queue in Python and add and remove a few items.",
+   "expected": "First-in, first-out order shown in the output; enqueue and dequeue operations; correct sample output; mentions that removing from the front of a list is slow or uses collections.deque only if explained.",
+   "must_mention": ["first"]},
+  {"id": "XD03", "mode": "debug", "topic": "linked lists", "difficulty": "Extension: logic error",
+   "input": "My linked list only prints 1 and 2, but it should print 1, 2 and 3.\n```python\nclass Node:\n    def __init__(self, value):\n        self.value = value\n        self.next = None\n\ndef print_list(head):\n    current = head\n    while current.next is not None:\n        print(current.value)\n        current = current.next\n\na = Node(1)\na.next = Node(2)\na.next.next = Node(3)\nprint_list(a)\n```",
+   "expected": "Explain that the loop stops when the current node has no next node, so the last node is never printed; change the condition to `while current is not None`; expected output 1, 2, 3.",
+   "must_mention": ["current is not None"], "expected_bug_type": ["logic_error"]},
+  {"id": "XD04", "mode": "exercises", "topic": "stacks", "difficulty": "Extension",
+   "input": "Give me an exercise that practises using a stack to check whether the brackets in a string are balanced.",
+   "expected": "Clear problem requiring a stack; handles (), [] and {} or states which brackets count; test cases including an empty string and an unbalanced case; no premature solution disclosure.",
+   "must_mention": []},
+  {"id": "XD05", "mode": "feedback", "topic": "trees", "difficulty": "Extension: partially correct",
+   "input": "Assignment: Write a function that returns the number of nodes in a binary tree. A tree is either None (empty) or a Node with .left and .right children.\n```python\ndef count_nodes(node):\n    if node.left is None and node.right is None:\n        return 1\n    return 1 + count_nodes(node.left) + count_nodes(node.right)\n```",
+   "expected": "Recognise the recursion is right for full trees but there is no base case for None: an empty tree, or a node with only one child, raises AttributeError. Suggest checking `if node is None: return 0` first.",
+   "must_mention": ["None"], "expected_verdict": ["partially_correct", "incorrect"]}
+]

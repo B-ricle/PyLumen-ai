@@ -36,6 +36,7 @@ ERROR_CODES = {
     "truncated": False,
     "refusal": False,
     "empty_field": True,
+    "reference_failed": True,  # an exercise's reference solution didn't run cleanly
     "unknown": False,
 }
 
