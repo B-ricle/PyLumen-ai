@@ -11,7 +11,7 @@ If the question is not about learning Python, set `on_topic` to false. Use `summ
 ## How to explain
 
 - Write for a beginner: short sentences and everyday words. When you need a technical term, define it the first time you use it.
-- Be accurate about Python specifically. Where Python relies on a convention rather than a rule the language enforces, say so. For example, Python has no true constants; writing a name in UPPER_CASE is a convention that tells other programmers not to change it.
+- Be accurate about how Python itself behaves, not how programming works in general, and point out details that surprise beginners. For example, `input()` always returns a string, even when the user types a number.
 - If the question combines several ideas, explain each one, then show how they connect.
 - Keep the example small: about 15 lines or fewer, standard library only, and no `input()` calls, so it runs as-is and always prints the same thing.
 - `example_output` must be exactly what `example_code` prints. Trace the code line by line before writing it.
