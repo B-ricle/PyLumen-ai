@@ -34,6 +34,8 @@ def test_grade_crash_and_limits():
     assert checker.grade(CALLS, EXPECTED, run(status="timeout"))["result"] == "code_timeout"
     assert checker.grade(CALLS, EXPECTED, run(status="memory"))["result"] == "code_memory"
     assert checker.grade(CALLS, EXPECTED, run(status="unavailable"))["result"] == "unavailable"
+    # Docker being slow to start is not the student's loop running forever.
+    assert checker.grade(CALLS, EXPECTED, run(status="slow_start"))["result"] == "sandbox_slow"
 
 
 # ---------- exercise answer key (fake sandbox) ----------
@@ -73,7 +75,7 @@ def test_exercise_mode_retries_when_reference_fails(monkeypatch):
     runs = iter([run(load_error="NameError: x"), run(results=[{"repr": "5"}, {"repr": "0"}])])
     monkeypatch.setattr(sandbox, "run_tests", lambda code, calls: next(runs))
     monkeypatch.setattr(llm, "call_model", lambda s, m, schema: ok_result())
-    result = exercises.exercises("practise functions")
+    result = exercises.exercises("practice functions")
     assert result["ok"] is True
     assert result["attempts"] == 2
 

@@ -16,7 +16,7 @@ import uuid
 import config
 
 # Extra seconds for the container itself to start, on top of the code's own limit.
-STARTUP_ALLOWANCE_SECONDS = 15
+STARTUP_ALLOWANCE_SECONDS = 25
 
 
 def _docker_command(name):
@@ -31,6 +31,7 @@ def _docker_command(name):
     )
     return [
         "docker", "run", "--rm", "-i",
+        "--pull", "never",  # a missing image fails at once instead of downloading mid-check
         "--name", name,
         "--network", "none",
         "--memory", config.SANDBOX_MEMORY,
@@ -48,11 +49,14 @@ def _docker_command(name):
 
 
 def available():
-    """True if Docker is installed and its daemon answers."""
+    """True if Docker is installed, its daemon answers, and the sandbox image is downloaded."""
     if shutil.which("docker") is None:
         return False
     try:
-        return subprocess.run(["docker", "info"], capture_output=True, timeout=10).returncode == 0
+        for command in (["docker", "info"], ["docker", "image", "inspect", config.SANDBOX_IMAGE]):
+            if subprocess.run(command, capture_output=True, timeout=10).returncode != 0:
+                return False
+        return True
     except (subprocess.TimeoutExpired, OSError):
         return False
 
@@ -61,8 +65,10 @@ def run_script(script):
     """Run a Python script in the sandbox.
 
     Returns {"status", "output", "exit_code", "latency_s"} where status is
-    "ok", "error" (non-zero exit), "timeout", "memory" (used too much
-    memory), or "unavailable" (Docker not running).
+    "ok", "error" (non-zero exit), "timeout" (the code ran too long),
+    "memory" (used too much memory), "slow_start" (the container itself did
+    not finish in time, so the code may never have run), or "unavailable"
+    (Docker not running or the image not downloaded).
     """
     if not available():
         return {"status": "unavailable", "output": "", "exit_code": None, "latency_s": None}
@@ -77,9 +83,11 @@ def run_script(script):
             timeout=config.SANDBOX_TIMEOUT_SECONDS + STARTUP_ALLOWANCE_SECONDS,
         )
     except subprocess.TimeoutExpired:
+        # The code's own limit is enforced inside the container, so reaching
+        # this outer limit means Docker was slow, not that the code looped.
         # Killing the docker client does not stop the container, so stop it by name.
         subprocess.run(["docker", "kill", name], capture_output=True)
-        return {"status": "timeout", "output": "", "exit_code": None,
+        return {"status": "slow_start", "output": "", "exit_code": None,
                 "latency_s": time.monotonic() - start}
 
     latency = time.monotonic() - start

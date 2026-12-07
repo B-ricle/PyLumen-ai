@@ -22,10 +22,24 @@ def set_exercise(exercise):
     if "reference_solution" in exercise:
         raise ValueError("The reference solution must never be stored in session state.")
     st.session_state.exercise = exercise
+    clear_check()  # an old result doesn't belong to a new exercise
 
 
 def get_exercise():
     return st.session_state.get("exercise")
+
+
+def set_check(graded, explanation=None):
+    """The latest Check Answer result (and its explanation), so it survives reruns."""
+    st.session_state.check = {"graded": graded, "explanation": explanation}
+
+
+def get_check():
+    return st.session_state.get("check")
+
+
+def clear_check():
+    st.session_state.pop("check", None)
 
 
 def is_unlocked():

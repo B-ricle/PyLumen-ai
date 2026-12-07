@@ -13,6 +13,7 @@ session state, and never logged.
 import checker
 import logger
 from services import llm, sandbox
+from tutor import feedback
 from tutor.common import run_mode
 
 TEXT_FIELDS = ["summary", "title", "problem", "function_signature", "test_cases", "hints",
@@ -21,8 +22,8 @@ TEXT_FIELDS = ["summary", "title", "problem", "function_signature", "test_cases"
 SCHEMA = {
     "type": "object",
     "properties": {
-        "on_topic": {"type": "boolean", "description": "False if the request is not about practising Python."},
-        "summary": {"type": "string", "description": "One sentence on what the student will practise."},
+        "on_topic": {"type": "boolean", "description": "False if the request is not about practicing Python."},
+        "summary": {"type": "string", "description": "One sentence on what the student will practice."},
         "title": {"type": "string"},
         "concepts": {"type": "array", "items": {"type": "string"}},
         "problem": {"type": "string", "description": "What to build: inputs, output, rules. Markdown allowed."},
@@ -103,3 +104,28 @@ def check_answer(exercise, student_code, session_id=None):
                   "tests_passed": sum(t["passed"] for t in graded["tests"]),
                   "tests_total": len(graded["tests"])})
     return graded
+
+
+def explain_result(exercise, student_code, graded, session_id=None):
+    """Ask Feedback mode why the student's code failed the checker.
+
+    The checker's results are passed in as facts, so the tutor explains them
+    rather than re-deciding whether the code is right. The app shows the
+    explanation but not the tutor's verdict: the checker stays in charge.
+    The exercise sent here never includes a reference solution.
+    """
+    results = "\n".join(
+        f"- {t['call']}: expected {t['expected']}, got {t['actual']}"
+        + (" (passed)" if t["passed"] else " (failed)")
+        for t in graded["tests"]
+    )
+    if graded["load_error"]:
+        results = f"Python could not run the code: {graded['load_error']}\n" + results
+    text = (
+        f"Assignment: {exercise['title']}\n{exercise['problem']}\n"
+        f"Function signature: {exercise['function_signature']}\n\n"
+        "An automatic checker ran my code against these tests. Its results are "
+        f"real, so please explain them rather than re-check them:\n{results}\n\n"
+        f"My code:\n{student_code}"
+    )
+    return feedback.feedback(text, session_id=session_id or "none")
