@@ -174,14 +174,8 @@ def show_grade(graded):
 
 
 def show_result_explanation(data):
-    """Feedback mode's explanation of a failed check. Its verdict is not shown:
-    the checker has already decided, and the tutor only explains why."""
-    st.subheader("Why it doesn't pass yet")
-    st.markdown(data["summary"])
-    section("What's going wrong", data["issues"])
-    section("What to try", data["suggestion"])
-    section("What you did well", data["strengths"])
-    section("Concept to review", data["concept_to_review"])
+    """Two short lines. The checker has already decided; the tutor only explains why."""
+    st.info(f"**What went wrong:** {data['what_went_wrong']}\n\n**Try this:** {data['try_this']}")
 
 
 def code_editor(starter, key):

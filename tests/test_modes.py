@@ -8,7 +8,7 @@ import config
 import logger
 from evaluation import run_eval
 from services import llm, prompt_builder
-from tutor import debug, examples, exercises, explain, feedback
+from tutor import debug, examples, exercises, explain, feedback, result_explain
 
 MODULES = {
     "explain": explain,
@@ -16,10 +16,12 @@ MODULES = {
     "debug": debug,
     "exercises": exercises,
     "feedback": feedback,
+    "result_explain": result_explain,
 }
 
 # One valid, on-topic response per mode.
 GOOD = {
+    "result_explain": {"on_topic": True, "what_went_wrong": "w", "try_this": "t"},
     "explain": {"on_topic": True, "summary": "s", "explanation": "e", "example_code": "print(1)",
                 "example_output": "1", "common_mistake": "m"},
     "examples": {"on_topic": True, "summary": "s", "example_code": "print(1)", "example_output": "1",

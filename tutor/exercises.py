@@ -13,7 +13,7 @@ session state, and never logged.
 import checker
 import logger
 from services import llm, sandbox
-from tutor import feedback
+from tutor import result_explain
 from tutor.common import run_mode
 
 TEXT_FIELDS = ["summary", "title", "problem", "function_signature", "test_cases", "hints",
@@ -107,12 +107,11 @@ def check_answer(exercise, student_code, session_id=None):
 
 
 def explain_result(exercise, student_code, graded, session_id=None):
-    """Ask Feedback mode why the student's code failed the checker.
+    """Ask the tutor, briefly, why the student's code failed the checker.
 
     The checker's results are passed in as facts, so the tutor explains them
-    rather than re-deciding whether the code is right. The app shows the
-    explanation but not the tutor's verdict: the checker stays in charge.
-    The exercise sent here never includes a reference solution.
+    rather than re-deciding whether the code is right; its schema has no
+    verdict at all. The exercise sent here never includes a reference solution.
     """
     results = "\n".join(
         f"- {t['call']}: expected {t['expected']}, got {t['actual']}"
@@ -128,4 +127,4 @@ def explain_result(exercise, student_code, graded, session_id=None):
         f"real, so please explain them rather than re-check them:\n{results}\n\n"
         f"My code:\n{student_code}"
     )
-    return feedback.feedback(text, session_id=session_id or "none")
+    return result_explain.result_explain(text, session_id=session_id or "none")
