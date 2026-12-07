@@ -17,6 +17,7 @@ def grade(calls, expected, run):
       code_error           the code crashed while loading or on a test
       code_timeout         the code ran too long
       code_memory          the code used too much memory
+      sandbox_slow         the sandbox took too long to start; not the student's fault
       unavailable          the sandbox is not running
     """
     tests = []
@@ -32,6 +33,8 @@ def grade(calls, expected, run):
     crashed = run["load_error"] or any(r and "error" in r for r in run["results"])
     if run["status"] == "unavailable":
         result = "unavailable"
+    elif run["status"] == "slow_start":
+        result = "sandbox_slow"
     elif run["status"] == "timeout":
         result = "code_timeout"
     elif run["status"] == "memory":

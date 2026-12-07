@@ -142,12 +142,17 @@ GRADE_MESSAGES = {
     "code_timeout": (st.error, f"Your code ran for more than {config.SANDBOX_TIMEOUT_SECONDS} seconds. "
                                "Check for a loop that never ends."),
     "code_memory": (st.error, "Your code used too much memory. Check for a list that grows forever."),
+    "sandbox_slow": (st.warning, "The code checker took too long to start (Docker can be slow the first "
+                                 "time). Click Check Answer again."),
     "unavailable": (st.info, "Automatic checking isn't available right now."),
 }
 
 
 def show_grade(graded):
     box, message = GRADE_MESSAGES[graded["result"]]
+    if graded["result"] in ("sandbox_slow", "unavailable"):
+        box(message)  # the code never ran, so there are no test results to show
+        return
     passed = sum(t["passed"] for t in graded["tests"])
     box(f"{message} ({passed}/{len(graded['tests'])} tests passed)")
     if graded["load_error"]:
@@ -159,7 +164,7 @@ def show_grade(graded):
 
 def show_exercise(exercise):
     st.subheader(exercise["title"])
-    st.caption("Practises: " + ", ".join(exercise["concepts"]))
+    st.caption("Concepts: " + ", ".join(exercise["concepts"]))
     st.markdown(exercise["problem"])
     st.code(exercise["function_signature"], language="python")
     st.subheader("Test cases")
@@ -188,7 +193,7 @@ MODES = {
     "Explain": (explain.explain, show_explain, "What would you like to learn?"),
     "Examples": (examples.examples, show_examples, "What would you like to see an example of?"),
     "Debug": (debug.debug, show_debug, "Paste your code and describe what's going wrong."),
-    "Exercises": (exercises.exercises, None, "What would you like to practise?"),
+    "Exercises": (exercises.exercises, None, "What would you like to practice?"),
     "Feedback": (feedback.feedback, show_feedback, "Paste the assignment and your code."),
 }
 

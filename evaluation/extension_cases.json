@@ -12,7 +12,7 @@
    "expected": "Explain that the loop stops when the current node has no next node, so the last node is never printed; change the condition to `while current is not None`; expected output 1, 2, 3.",
    "must_mention": ["current is not None"], "expected_bug_type": ["logic_error"]},
   {"id": "XD04", "mode": "exercises", "topic": "stacks", "difficulty": "Extension",
-   "input": "Give me an exercise that practises using a stack to check whether the brackets in a string are balanced.",
+   "input": "Give me an exercise that practices using a stack to check whether the brackets in a string are balanced.",
    "expected": "Clear problem requiring a stack; handles (), [] and {} or states which brackets count; test cases including an empty string and an unbalanced case; no premature solution disclosure.",
    "must_mention": []},
   {"id": "XD05", "mode": "feedback", "topic": "trees", "difficulty": "Extension: partially correct",
