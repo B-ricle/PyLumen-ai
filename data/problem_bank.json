@@ -1,0 +1,402 @@
+[
+  {
+    "id": "greet",
+    "topic": "Variables and strings",
+    "title": "Say hello",
+    "concepts": [
+      "strings",
+      "joining strings",
+      "return"
+    ],
+    "problem": "Write a function `greet(name)` that returns a greeting for `name`, in the form `Hello, NAME!`. Return the text; don't print it.",
+    "function_signature": "def greet(name):",
+    "hints": [
+      "You can join strings with `+`.",
+      "Look carefully at the comma, the space and the `!` in the expected results."
+    ],
+    "level": "Beginner",
+    "test_cases": [
+      {
+        "call": "greet('Ana')",
+        "expected": "'Hello, Ana!'"
+      },
+      {
+        "call": "greet('Sam')",
+        "expected": "'Hello, Sam!'"
+      },
+      {
+        "call": "greet('')",
+        "expected": "'Hello, !'"
+      }
+    ]
+  },
+  {
+    "id": "sign",
+    "topic": "Conditionals",
+    "title": "Positive, negative or zero",
+    "concepts": [
+      "if",
+      "elif",
+      "else",
+      "comparisons"
+    ],
+    "problem": "Write a function `sign(n)` that returns `'positive'` if `n` is greater than 0, `'negative'` if it is less than 0, and `'zero'` if it is 0.",
+    "function_signature": "def sign(n):",
+    "hints": [
+      "There are three possible answers, so you need three branches: `if`, `elif` and `else`.",
+      "Test which case first? It doesn't matter here, as long as each case is covered once."
+    ],
+    "level": "Beginner",
+    "test_cases": [
+      {
+        "call": "sign(5)",
+        "expected": "'positive'"
+      },
+      {
+        "call": "sign(-3)",
+        "expected": "'negative'"
+      },
+      {
+        "call": "sign(0)",
+        "expected": "'zero'"
+      },
+      {
+        "call": "sign(0.5)",
+        "expected": "'positive'"
+      }
+    ]
+  },
+  {
+    "id": "to_fahrenheit",
+    "topic": "Functions",
+    "title": "Celsius to Fahrenheit",
+    "concepts": [
+      "parameters",
+      "arithmetic",
+      "return"
+    ],
+    "problem": "Write a function `to_fahrenheit(celsius)` that converts a temperature from Celsius to Fahrenheit using the formula F = C × 9 / 5 + 32.",
+    "function_signature": "def to_fahrenheit(celsius):",
+    "hints": [
+      "In Python, multiply with `*` and divide with `/`.",
+      "Dividing with `/` always gives a float, which is why the answers end in `.0`."
+    ],
+    "level": "Beginner",
+    "test_cases": [
+      {
+        "call": "to_fahrenheit(0)",
+        "expected": "32.0"
+      },
+      {
+        "call": "to_fahrenheit(100)",
+        "expected": "212.0"
+      },
+      {
+        "call": "to_fahrenheit(-40)",
+        "expected": "-40.0"
+      },
+      {
+        "call": "to_fahrenheit(37)",
+        "expected": "98.6"
+      }
+    ]
+  },
+  {
+    "id": "total",
+    "topic": "Loops",
+    "title": "Add up a list",
+    "concepts": [
+      "for loops",
+      "running total"
+    ],
+    "problem": "Write a function `total(numbers)` that returns the sum of all the numbers in the list. Use a loop rather than the built-in `sum()`.",
+    "function_signature": "def total(numbers):",
+    "hints": [
+      "Start a variable at 0 before the loop.",
+      "Inside the loop, add each number to that variable. Return it after the loop ends, not inside it."
+    ],
+    "level": "Beginner",
+    "test_cases": [
+      {
+        "call": "total([1, 2, 3])",
+        "expected": "6"
+      },
+      {
+        "call": "total([10, -4])",
+        "expected": "6"
+      },
+      {
+        "call": "total([])",
+        "expected": "0"
+      }
+    ]
+  },
+  {
+    "id": "count_vowels",
+    "topic": "Loops",
+    "title": "Count the vowels",
+    "concepts": [
+      "for loops",
+      "strings",
+      "if",
+      "counting"
+    ],
+    "problem": "Write a function `count_vowels(text)` that returns how many vowels (a, e, i, o, u) are in `text`. Count upper-case vowels too.",
+    "function_signature": "def count_vowels(text):",
+    "hints": [
+      "A `for` loop over a string gives you one character at a time.",
+      "`letter in 'aeiou'` is True when `letter` is a vowel. What could you do so upper-case letters match too?"
+    ],
+    "level": "Beginner",
+    "test_cases": [
+      {
+        "call": "count_vowels('banana')",
+        "expected": "3"
+      },
+      {
+        "call": "count_vowels('PyLumen')",
+        "expected": "2"
+      },
+      {
+        "call": "count_vowels('rhythm')",
+        "expected": "0"
+      },
+      {
+        "call": "count_vowels('AEIOU')",
+        "expected": "5"
+      }
+    ]
+  },
+  {
+    "id": "largest",
+    "topic": "Lists",
+    "title": "Find the largest number",
+    "concepts": [
+      "lists",
+      "for loops",
+      "comparisons"
+    ],
+    "problem": "Write a function `largest(numbers)` that returns the largest number in a non-empty list. Don't use the built-in `max()`.",
+    "function_signature": "def largest(numbers):",
+    "hints": [
+      "Keep track of the biggest number seen so far.",
+      "Start it at the first number in the list, not at 0. Why does 0 go wrong for `[-5, -1, -8]`?"
+    ],
+    "level": "Beginner",
+    "test_cases": [
+      {
+        "call": "largest([3, 9, 2])",
+        "expected": "9"
+      },
+      {
+        "call": "largest([-5, -1, -8])",
+        "expected": "-1"
+      },
+      {
+        "call": "largest([7])",
+        "expected": "7"
+      }
+    ]
+  },
+  {
+    "id": "only_even",
+    "topic": "Lists",
+    "title": "Keep the even numbers",
+    "concepts": [
+      "lists",
+      "append",
+      "the % operator"
+    ],
+    "problem": "Write a function `only_even(numbers)` that returns a new list containing only the even numbers from `numbers`, in the same order.",
+    "function_signature": "def only_even(numbers):",
+    "hints": [
+      "A number is even when `number % 2 == 0`.",
+      "Start with an empty list and `append` to it inside the loop."
+    ],
+    "level": "Beginner",
+    "test_cases": [
+      {
+        "call": "only_even([1, 2, 3, 4])",
+        "expected": "[2, 4]"
+      },
+      {
+        "call": "only_even([7, 9])",
+        "expected": "[]"
+      },
+      {
+        "call": "only_even([0, -2, 5])",
+        "expected": "[0, -2]"
+      }
+    ]
+  },
+  {
+    "id": "is_balanced",
+    "topic": "Stacks",
+    "title": "Balanced brackets",
+    "concepts": [
+      "stacks",
+      "append and pop",
+      "dictionaries"
+    ],
+    "problem": "Write a function `is_balanced(text)` that returns `True` if every bracket in `text` — `()`, `[]` and `{}` — is closed by the matching bracket in the right order, and `False` otherwise. Ignore any other characters.",
+    "function_signature": "def is_balanced(text):",
+    "hints": [
+      "Use a list as a stack: `append` each opening bracket you see.",
+      "When you see a closing bracket, `pop` the stack and check it is the matching opener. What should happen if the stack is empty at that moment, or not empty at the end?"
+    ],
+    "level": "Data structures",
+    "test_cases": [
+      {
+        "call": "is_balanced('(a[b]c)')",
+        "expected": "True"
+      },
+      {
+        "call": "is_balanced('([)]')",
+        "expected": "False"
+      },
+      {
+        "call": "is_balanced('((')",
+        "expected": "False"
+      },
+      {
+        "call": "is_balanced('')",
+        "expected": "True"
+      },
+      {
+        "call": "is_balanced('}')",
+        "expected": "False"
+      }
+    ]
+  },
+  {
+    "id": "queue_after",
+    "topic": "Queues",
+    "title": "Who is still in line?",
+    "concepts": [
+      "queues",
+      "first in, first out",
+      "lists"
+    ],
+    "problem": "A queue receives a list of actions. `'join NAME'` adds NAME to the back of the line. `'serve'` removes the person at the front (and does nothing if the line is empty). Write a function `queue_after(actions)` that returns the list of names still in line, front first.",
+    "function_signature": "def queue_after(actions):",
+    "hints": [
+      "The front of the line is index 0 of your list; `pop(0)` removes it.",
+      "`'join Ana'.split(' ', 1)` gives `['join', 'Ana']`."
+    ],
+    "level": "Data structures",
+    "test_cases": [
+      {
+        "call": "queue_after(['join Ana', 'join Ben', 'serve'])",
+        "expected": "['Ben']"
+      },
+      {
+        "call": "queue_after(['serve', 'join Cy'])",
+        "expected": "['Cy']"
+      },
+      {
+        "call": "queue_after(['join Ana', 'serve', 'serve'])",
+        "expected": "[]"
+      },
+      {
+        "call": "queue_after([])",
+        "expected": "[]"
+      }
+    ]
+  },
+  {
+    "id": "first_repeat",
+    "topic": "Hash tables",
+    "title": "First repeated item",
+    "concepts": [
+      "sets",
+      "hash tables",
+      "early return"
+    ],
+    "problem": "Write a function `first_repeat(items)` that returns the first item that appears for a second time as you read the list from left to right. If nothing repeats, return `None`.",
+    "function_signature": "def first_repeat(items):",
+    "hints": [
+      "Keep a set of the items you have already seen. Checking `item in seen` is fast for a set.",
+      "Return as soon as you meet an item that is already in the set."
+    ],
+    "level": "Data structures",
+    "test_cases": [
+      {
+        "call": "first_repeat([3, 1, 4, 1, 3])",
+        "expected": "1"
+      },
+      {
+        "call": "first_repeat(['a', 'b', 'c'])",
+        "expected": "None"
+      },
+      {
+        "call": "first_repeat([5, 5])",
+        "expected": "5"
+      }
+    ]
+  },
+  {
+    "id": "tree_depth",
+    "topic": "Trees",
+    "title": "How deep is the tree?",
+    "concepts": [
+      "trees",
+      "recursion"
+    ],
+    "problem": "A binary tree is stored as `[value, left, right]`, where `left` and `right` are trees too, or `None` when there is no child. Write a function `tree_depth(tree)` that returns the number of levels in the tree. An empty tree (`None`) has depth 0.",
+    "function_signature": "def tree_depth(tree):",
+    "hints": [
+      "The depth of a tree is 1 plus the depth of its deeper subtree.",
+      "Let the function call itself on `left` and `right`. The `None` case is where it stops."
+    ],
+    "level": "Data structures",
+    "test_cases": [
+      {
+        "call": "tree_depth(None)",
+        "expected": "0"
+      },
+      {
+        "call": "tree_depth([1, None, None])",
+        "expected": "1"
+      },
+      {
+        "call": "tree_depth([1, [2, None, None], [3, [4, None, None], None]])",
+        "expected": "3"
+      }
+    ]
+  },
+  {
+    "id": "has_path",
+    "topic": "Graphs",
+    "title": "Is there a path?",
+    "concepts": [
+      "graphs",
+      "dictionaries",
+      "visited set"
+    ],
+    "problem": "A graph is a dictionary that maps each node to a list of the nodes it points to. Write a function `has_path(graph, start, goal)` that returns `True` if you can get from `start` to `goal` by following the arrows, and `False` otherwise.",
+    "function_signature": "def has_path(graph, start, goal):",
+    "hints": [
+      "Keep a list of nodes still to visit, starting with `start`.",
+      "Keep a set of nodes already visited. Without it, what happens on a graph with a loop like `A -> B -> A`?"
+    ],
+    "level": "Data structures",
+    "test_cases": [
+      {
+        "call": "has_path({'A': ['B'], 'B': ['C'], 'C': []}, 'A', 'C')",
+        "expected": "True"
+      },
+      {
+        "call": "has_path({'A': ['B'], 'B': []}, 'B', 'A')",
+        "expected": "False"
+      },
+      {
+        "call": "has_path({'A': ['B'], 'B': ['A']}, 'A', 'D')",
+        "expected": "False"
+      },
+      {
+        "call": "has_path({}, 'A', 'A')",
+        "expected": "True"
+      }
+    ]
+  }
+]

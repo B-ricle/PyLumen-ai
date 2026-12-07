@@ -6,7 +6,7 @@ An LLM-powered Python tutoring system designed to teach programming fundamentals
 - **Explain**: explains a Python concept, with an example and a common mistake.
 - **Examples**: a worked, runnable example with a walkthrough.
 - **Debug**: finds the bug in the student's code and guides the fix without rewriting it.
-- **Exercises**: generates a practice exercise. Its answer key comes from running a hidden reference solution in a Docker sandbox, and **Check Answer** runs the student's code in the same sandbox.
+- **Exercises**: pick one of 12 ready-made practice problems (free: no API call), or ask the tutor for a new one. A generated exercise's answer key comes from running a hidden reference solution in a Docker sandbox; the ready-made ones were verified the same way (`tests/test_problem_bank.py`). **Check Answer** runs the student's code in the same sandbox, spots "printed instead of returned", and offers **Explain my result**, which asks Feedback mode why it failed while the checker's grade stays final.
 - **Feedback**: marks a student's solution to an assignment.
 
 Topics: introductory Python (variables, conditionals, loops, functions, lists) and intermediate data structures (arrays, stacks, queues, linked lists, hash tables, trees, graphs).
