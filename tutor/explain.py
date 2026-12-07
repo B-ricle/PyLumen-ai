@@ -1,6 +1,6 @@
 """Explain mode: answers a student's question about a Python concept."""
 
-from services import llm, prompt_builder, response_parser
+from tutor.common import run_mode
 
 TEXT_FIELDS = ["summary", "explanation", "example_code", "example_output", "common_mistake"]
 
@@ -40,17 +40,5 @@ SCHEMA = {
 }
 
 
-def explain(question):
-    """Return a result dict from llm.call_model, with an extra empty-field check."""
-    system = prompt_builder.load_prompt("explain_system")
-    messages = prompt_builder.build_explain_messages(question.strip())
-    result = llm.call_model(system, messages, SCHEMA)
-
-    # Off-topic answers only need the summary, so skip the check for them.
-    if result["ok"] and result["data"].get("on_topic", True):
-        empty = response_parser.find_empty_fields(result["data"], TEXT_FIELDS)
-        if empty:
-            result = llm.make_result(
-                **{**result, "error_code": "empty_field", "raw_error": "Empty: " + ", ".join(empty)}
-            )
-    return result
+def explain(question, **context):
+    return run_mode("explain", question, SCHEMA, TEXT_FIELDS, **context)
